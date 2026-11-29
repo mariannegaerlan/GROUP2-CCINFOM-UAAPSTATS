@@ -1,144 +1,147 @@
+package view;
 import java.awt.*;
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
-public class gui extends JFrame {
-    private CardLayout cardLayout = new CardLayout();
-    private JPanel pageCards = new JPanel(cardLayout);
-    private JButton[] navButtons;
-    private String[] pages = {"Players", "Coaches", "Matches", "Teams", "Reports"};
-    private String activePage = "Teams";
 
-    public gui() {
-        super("UAAP Stats | Records Management");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1050, 720));
-        setSize(1280, 840);
-        setLocationRelativeTo(null);
+public class ReportPanel extends JPanel {
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(Theme.WHITE);
-        root.add(buildHeader(), BorderLayout.NORTH);
-        root.add(buildMainContent(), BorderLayout.CENTER);
-        setContentPane(root);
-    }
+    private JComboBox<String> reportType = new JComboBox<>(new String[]{
+            "Team Performance Report",
+            "Coach Performance Report",
+            "Top Scorer Report",
+            "Match Results Report"
+    });
 
-    private JPanel buildHeader() {
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(Theme.HEADER);
-        header.setBorder(BorderFactory.createEmptyBorder(14, 42, 14, 42));
-        header.setPreferredSize(new Dimension(0, 78));
+    private JTextField yearField = new JTextField("2026", 5);
 
-        // Left: Logo and App Name
-        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
-        brand.setOpaque(false);
+    private JComboBox<String> monthBox = new JComboBox<>(new String[]{
+            "January", "February", "March", "April",
+            "May", "June", "July", "August",
+            "September", "October", "November", "December"
+    });
 
-        Theme.CircleBadge logo = new Theme.CircleBadge("U", new Color(135, 135, 135), 48);
-        JLabel appName = new JLabel("UAAP STATS");
-        appName.setFont(Theme.font(17, Font.BOLD));
-        appName.setForeground(Color.WHITE);
-
-        JLabel subName = new JLabel("RECORDS MANAGEMENT");
-        subName.setFont(Theme.font(9, Font.BOLD));
-        subName.setForeground(new Color(210, 210, 210));
-
-        JPanel brandText = new JPanel(new BorderLayout(0, 2));
-        brandText.setOpaque(false);
-        brandText.add(appName, BorderLayout.CENTER);
-        brandText.add(subName, BorderLayout.SOUTH);
-
-        brand.add(logo);
-        brand.add(brandText);
-        header.add(brand, BorderLayout.WEST);
-
-        // Right: Profile badge and username
-        JPanel profile = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
-        profile.setOpaque(false);
-
-        JLabel name = new JLabel("Player");
-        name.setFont(Theme.font(14, Font.BOLD));
-        name.setForeground(Color.WHITE);
-
-        profile.add(new Theme.CircleBadge(":>", new Color(135, 135, 135), 48));
-        profile.add(name);
-        header.add(profile, BorderLayout.EAST);
-
-        return header;
-    }
-
-    private JPanel buildMainContent() {
-        JPanel main = new JPanel(new BorderLayout(0, 22));
-        main.setBackground(Theme.WHITE);
-        main.setBorder(BorderFactory.createEmptyBorder(34, 64, 28, 64));
-
-        JLabel welcome = new JLabel("Welcome Back, Player");
-        welcome.setFont(Theme.font(42, Font.PLAIN));
-        welcome.setForeground(Color.BLACK);
-        main.add(welcome, BorderLayout.NORTH);
-
-        JPanel center = new JPanel(new BorderLayout(0, 22));
-        center.setBackground(Theme.WHITE);
-        center.add(buildNavigation(), BorderLayout.NORTH);
-
-        pageCards.setBackground(Theme.WHITE);
-        pageCards.add(new PlayerPanel(), "Players");
-        pageCards.add(new CoachPanel(), "Coaches");
-        pageCards.add(new MatchPanel(), "Matches");
-        pageCards.add(new TeamPanel(), "Teams");
-        pageCards.add(new ReportPanel(), "Reports");
-
-        cardLayout.show(pageCards, activePage);
-        center.add(pageCards, BorderLayout.CENTER);
-
-        main.add(center, BorderLayout.CENTER);
-        return main;
-    }
-
-    private JPanel buildNavigation() {
-        Theme.RoundedNavBar nav = new Theme.RoundedNavBar();
-        nav.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        nav.setPreferredSize(new Dimension(560, 54));
-
-        navButtons = new JButton[pages.length];
-
-        for (int i = 0; i < pages.length; i++) {
-            String page = pages[i];
-            JButton button = new JButton(page);
-            button.setFont(Theme.font(14, Font.PLAIN));
-            button.setForeground(Color.WHITE);
-            button.setContentAreaFilled(false);
-            button.setFocusPainted(false);
-            button.setPreferredSize(new Dimension(112, 54));
-            button.addActionListener(e -> showPage(page));
-
-            navButtons[i] = button;
-            nav.add(button);
+    private DefaultTableModel tableModel = new DefaultTableModel(){
+        public boolean isCellEditable(int row, int column){
+            return false;
         }
+    };
 
-        updateNavigationStyle();
-        return nav;
-    }
+    private JTable table = new JTable(tableModel);
 
-    private void showPage(String page) {
-        activePage = page;
-        cardLayout.show(pageCards, page);
-        updateNavigationStyle();
-    }
+    private JLabel status = new JLabel(
+            "Select a report and click Generate Report."
+    );
 
-    private void updateNavigationStyle() {
-        for (int i = 0; i < pages.length; i++) {
-            JButton button = navButtons[i];
-            boolean selected = pages[i].equals(activePage);
-            button.setFont(Theme.font(14, selected ? Font.BOLD : Font.PLAIN));
-            button.setForeground(selected ? Color.WHITE : new Color(245, 245, 245));
-            button.setBorder(selected
-                    ? BorderFactory.createMatteBorder(0, 0, 3, 0, new Color(65, 65, 65))
-                    : BorderFactory.createEmptyBorder(0, 0, 3, 0));
-        }
-    }
+    public ReportPanel(){
+        setLayout(new BorderLayout(0, 8));
+        setBackground(Theme.WHITE);
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            new gui().setVisible(true);
+        JPanel top = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 12, 8)
+        );
+
+        top.setBackground(Theme.WHITE);
+
+        JButton generate = Theme.button("Generate Report", true);
+
+        top.add(new JLabel("Report:"));
+        top.add(reportType);
+        top.add(new JLabel("Year:"));
+        top.add(yearField);
+        top.add(new JLabel("Month:"));
+        top.add(monthBox);
+        top.add(generate);
+
+        add(top, BorderLayout.NORTH);
+
+        // Report table
+        table.setFont(Theme.font(13, Font.PLAIN));
+        table.setRowHeight(45);
+        table.setFillsViewportHeight(true);
+
+        table.getTableHeader().setFont(Theme.font(13, Font.BOLD));
+        table.getTableHeader().setBackground(Theme.TABLE_HEADER);
+
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(
+                BorderFactory.createLineBorder(Theme.LINE)
+        );
+
+        add(scroll, BorderLayout.CENTER);
+        add(status, BorderLayout.SOUTH);
+
+        updateColumns();
+
+        reportType.addActionListener(e->{
+            updateColumns();
+            status.setText("Select a report and click Generate Report.");
         });
+
+        generate.addActionListener(e->generateReport());
+    }
+
+    // Change table columns depending on selected report
+    private void updateColumns(){
+        int type = reportType.getSelectedIndex();
+
+        String[] columns;
+
+        if(type == 0){
+            columns = new String[]{
+                    "School Code", "Team Name", "Total Matches",
+                    "Wins", "Losses", "Win Rate"
+            };
+        }
+        else if(type == 1){
+            columns = new String[]{
+                    "Coach Name", "Championships", "Team Name",
+                    "Total Matches", "Wins", "Losses", "Win Rate"
+            };
+        }
+        else if(type == 2){
+            columns = new String[]{
+                    "Top Player", "Jersey No.", "Match Date",
+                    "Home Team", "Away Team"
+            };
+        }
+        else{
+            columns = new String[]{
+                    "Match Date", "Home Team", "Away Team",
+                    "Home Score", "Away Score", "Winner",
+                    "Venue", "Round", "Total Matches"
+            };
+        }
+
+        tableModel.setRowCount(0);
+        tableModel.setColumnIdentifiers(columns);
+    }
+
+    private void generateReport(){
+        int year;
+
+        try{
+            year = Integer.parseInt(yearField.getText().trim());
+
+            if(year < 1 || year > 9999){
+                throw new NumberFormatException();
+            }
+        }
+        catch(NumberFormatException ex){
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid year.");
+            return;
+        }
+
+        updateColumns();
+
+        String period = "Year: " + year;
+
+        if(reportType.getSelectedIndex() >= 2){
+            period += " | Month: " + monthBox.getSelectedItem();
+        }
+
+        // Actual report rows will come from the backend
+        status.setText(period + " | Pending database connection.");
     }
 }
