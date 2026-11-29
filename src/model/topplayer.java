@@ -84,11 +84,16 @@ public class topplayer {
 
         "ORDER BY m.match_date DESC";
 
-        if (conn == null){
-        	if(!connectDB()){
-        		return reportresults;
-        	}
-        }
+        try {
+		    if (conn == null || conn.isClosed()) {
+		        if (!connectDB()) {
+		            return reportresults;
+		        }
+		    }
+		} catch (SQLException e) {
+		    e.printStackTrace();
+		    return reportresults;
+		}
         try{
             PreparedStatement pstmt = conn.prepareStatement(query);
 
