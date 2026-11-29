@@ -303,8 +303,8 @@ public class player {
 		String query = "SELECT * " +
 		"FROM player_record_management";
 
-		try{
-			PreparedStatement pstmt = connection.prepareStatement(query);
+		try(Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/uaapstats", "root", "")){
+			PreparedStatement pstmt = conn.prepareStatement(query);
 
 			ResultSet rs = pstmt.executeQuery();
 
@@ -322,10 +322,11 @@ public class player {
 				System.out.println(rs.getInt("total_steals"));
 				System.out.println(rs.getString("minutes_played"));
 				System.out.println(rs.getString("player_status"));
-			} catch(SQLException e){
+			} 
+		}
+        catch(SQLException e){
 				e.printStackTrace();
 			}
-		}
 	}
 
 	public boolean player_record_insert(int playerID, int jersey_num, String schooLCode, String last_name, String first_name,
@@ -368,7 +369,7 @@ public class player {
 		try
 		{
 			PreparedStatement pstmt = conn.prepareStatement(query);
-			pstmt.setString(1, playerID);
+			pstmt.setInt(1, playerID);
             return pstmt.executeUpdate() > 0;
 
 
