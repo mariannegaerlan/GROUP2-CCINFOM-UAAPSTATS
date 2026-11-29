@@ -1,3 +1,4 @@
+package view;
 import java.awt.*;
 import javax.swing.*;
 
@@ -5,7 +6,11 @@ public class gui extends JFrame {
     private CardLayout cardLayout = new CardLayout();
     private JPanel pageCards = new JPanel(cardLayout);
     private JButton[] navButtons;
-    private String[] pages = {"Players", "Coaches", "Matches", "Teams", "Reports"};
+
+    private String[] pages = {
+            "Players", "Coaches", "Matches", "Teams", "Reports"
+    };
+
     private String activePage = "Teams";
 
     public gui() {
@@ -32,7 +37,9 @@ public class gui extends JFrame {
         JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         brand.setOpaque(false);
 
-        Theme.CircleBadge logo = new Theme.CircleBadge("U", new Color(135, 135, 135), 48);
+        Theme.CircleBadge logo = new Theme.CircleBadge(
+                "U", new Color(135, 135, 135), 48);
+
         JLabel appName = new JLabel("UAAP STATS");
         appName.setFont(Theme.font(17, Font.BOLD));
         appName.setForeground(Color.WHITE);
@@ -58,7 +65,9 @@ public class gui extends JFrame {
         name.setFont(Theme.font(14, Font.BOLD));
         name.setForeground(Color.WHITE);
 
-        profile.add(new Theme.CircleBadge(":>", new Color(135, 135, 135), 48));
+        profile.add(new Theme.CircleBadge(
+                ":>", new Color(135, 135, 135), 48));
+
         profile.add(name);
         header.add(profile, BorderLayout.EAST);
 
@@ -80,6 +89,7 @@ public class gui extends JFrame {
         center.add(buildNavigation(), BorderLayout.NORTH);
 
         pageCards.setBackground(Theme.WHITE);
+
         pageCards.add(new PlayerPanel(), "Players");
         pageCards.add(new CoachPanel(), "Coaches");
         pageCards.add(new MatchPanel(), "Matches");
@@ -102,12 +112,14 @@ public class gui extends JFrame {
 
         for (int i = 0; i < pages.length; i++) {
             String page = pages[i];
+
             JButton button = new JButton(page);
             button.setFont(Theme.font(14, Font.PLAIN));
             button.setForeground(Color.WHITE);
             button.setContentAreaFilled(false);
             button.setFocusPainted(false);
             button.setPreferredSize(new Dimension(112, 54));
+
             button.addActionListener(e -> showPage(page));
 
             navButtons[i] = button;
@@ -128,10 +140,16 @@ public class gui extends JFrame {
         for (int i = 0; i < pages.length; i++) {
             JButton button = navButtons[i];
             boolean selected = pages[i].equals(activePage);
-            button.setFont(Theme.font(14, selected ? Font.BOLD : Font.PLAIN));
-            button.setForeground(selected ? Color.WHITE : new Color(245, 245, 245));
+
+            button.setFont(Theme.font(14,
+                    selected ? Font.BOLD : Font.PLAIN));
+
+            button.setForeground(
+                    selected ? Color.WHITE : new Color(245, 245, 245));
+
             button.setBorder(selected
-                    ? BorderFactory.createMatteBorder(0, 0, 3, 0, new Color(65, 65, 65))
+                    ? BorderFactory.createMatteBorder(
+                    0, 0, 3, 0, new Color(65, 65, 65))
                     : BorderFactory.createEmptyBorder(0, 0, 3, 0));
         }
     }
