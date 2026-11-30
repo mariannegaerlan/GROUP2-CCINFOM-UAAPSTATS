@@ -298,7 +298,25 @@ public class match{
 
 			return pstmt.executeUpdate() > 0;
 		} catch(SQLException e){
-			e.printStackTrace();
+			if(e.getErrorCode() == 1452){
+				String errorMessage = e.getMessage();
+
+				if(errorMessage.contains("top_scorer")){
+					System.out.println("Invalid Top Scorer ID: Player does not exist!");
+				}
+				else if(errorMessage.contains("home_teamcode")){
+					System.out.println("Invalid Home Team Code: Team does not exist!");
+				}
+				else if(errorMessage.contains("away_teamcode")){
+					System.out.println("Invalid Away Team Code: Team does not exist!");
+				}
+				else{
+					System.out.println("Invalid foreign key reference!");
+				}
+			}
+			else{
+				e.printStackTrace();
+			}
 			return false;
 		}
 	}
