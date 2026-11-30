@@ -109,7 +109,7 @@ public class RecordDialog extends JDialog {
                 fields[i] = dropdown;
                 formPanel.add(label);
                 formPanel.add(dropdown);
-            }else if (columns[i].equalsIgnoreCase("Contract Start") || columns[i].equalsIgnoreCase("Contract End")) {
+            }else if (columns[i].equalsIgnoreCase("Contract Start") || columns[i].equalsIgnoreCase("Contract End") || columns[i].equalsIgnoreCase("Match Date")) {
                 DatePickerPanel datePicker = new DatePickerPanel(initialText);
                 fields[i] = datePicker;
                 formPanel.add(label);
