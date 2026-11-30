@@ -32,8 +32,8 @@ public class MatchPanel extends Theme.BaseTablePanel {
             record[i][4] = String.valueOf(c.getHomeScore());
             record[i][5] = String.valueOf(c.getAwayScore());
             record[i][6] = String.valueOf(c.getTopScorer());
-            record[i][7] = String.valueOf(c.getVenue());
-            record[i][8] = String.valueOf(c.getRound());
+            record[i][7] = match.convertVenue(c.getVenue());
+            record[i][8] = match.convertRound(c.getRound());
             record[i][9] = String.valueOf(c.getSeason());
 
         }

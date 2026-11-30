@@ -1,8 +1,17 @@
+package view;
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import controller.controller;
+import model.coachreport;
+import model.matchreport;
+import model.teamreport;
+import model.topplayer;
+
+import java.util.List;
 
 public class ReportPanel extends JPanel {
+    private controller controller = new controller();
 
     private JComboBox<String> reportType = new JComboBox<>(new String[]{
             "Team Performance Report",
@@ -12,7 +21,7 @@ public class ReportPanel extends JPanel {
     });
 
     private JTextField yearField = new JTextField("2026", 5);
-
+    private JLabel monthLabel = new JLabel("Month:");
      private JComboBox<String> monthBox = new JComboBox<>(new String[]{
             "January", "February", "March", "April",
             "May", "June", "July", "August",
@@ -49,7 +58,7 @@ public class ReportPanel extends JPanel {
         top.add(reportType);
         top.add(new JLabel("Year:"));
         top.add(yearField);
-        top.add(new JLabel("Month:"));
+        top.add(monthLabel);
         top.add(monthBox);
         top.add(generate);
 
@@ -72,9 +81,11 @@ public class ReportPanel extends JPanel {
         add(status, BorderLayout.SOUTH);
 
         updateColumns();
+        updateDateFields();
 
         reportType.addActionListener(e->{
             updateColumns();
+            updateDateFields();
             status.setText("Select a report and click Generate Report.");
         });
 
@@ -117,6 +128,16 @@ public class ReportPanel extends JPanel {
         tableModel.setColumnIdentifiers(columns);
     }
 
+    private void updateDateFields()
+    {
+        int type = reportType.getSelectedIndex();
+        boolean month = (type ==2 || type == 3);
+        monthLabel.setVisible(month);
+        monthBox.setVisible(month);
+        revalidate();
+        repaint();
+    }
+
     private void generateReport(){
         int year;
 
@@ -132,8 +153,75 @@ public class ReportPanel extends JPanel {
                     "Please enter a valid year.");
             return;
         }
+        int month = monthBox.getSelectedIndex()+1;
 
         updateColumns();
+
+        int type = reportType.getSelectedIndex();
+
+        switch (type)
+        {
+            case 0: 
+            List<teamreport> teams = controller.team_performance_report(year); 
+            for (teamreport c : teams) {
+                tableModel.addRow(new Object[] {
+                    c.getschoolCode(),
+                    c.getteamName(),
+                    c.gettotalmatches(),
+                    c.getwins(),
+                    c.getlosses(),
+                    c.getwinrate(),
+                });
+            }
+            
+            
+            break;
+            case 1: 
+            List<coachreport> coaches = controller.coach_performance_report(year); 
+            for (coachreport c : coaches) {
+                tableModel.addRow(new Object[] {
+                    c.getFullName(),
+                    c.getTeamChampionships(),
+                    c.getTeamName(),
+                    c.getTotalMatches(),
+                    c.getWins(),
+                    c.getLosses(),
+                    c.getWinRate()
+                });
+            }
+            
+            
+            break;
+                        case 2: 
+            List<topplayer> players = controller.player_performance_report(year, month); 
+            for (topplayer c : players) {
+                tableModel.addRow(new Object[] {
+                    c.getTopPlayer(),
+                    c.getJerseyNum(),
+                    c.getMatchDate(),
+                    c.getHomeTeamcode(),
+                    c.getAwayTeamcode(),
+
+                });
+            }
+            break;
+            case 3: 
+            List<matchreport> matches = controller.match_performance_report(year, month); 
+            for (matchreport c : matches) {
+                tableModel.addRow(new Object[] {
+                    c.getMatchDate(),
+                    c.getHomeTeam(),
+                    c.getAwayTeam(),
+                    c.getHomeScore(),
+                    c.getAwayScore(),
+                    c.getWinner(),
+                    c.getVenue(),
+                    c.getRound(),
+                    c.getTotalMatches(),
+                });
+            }
+            
+        }
 
         String period = "Year: " + year;
         

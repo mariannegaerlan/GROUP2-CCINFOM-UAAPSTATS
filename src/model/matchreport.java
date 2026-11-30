@@ -11,7 +11,7 @@ public class matchreport {
 
 	private static final String DB_URL = System.getenv().getOrDefault("DB_URL","jdbc:mysql://localhost:3306/uaapstats");
     private static final String USER = System.getenv().getOrDefault("DB_USER","root");
-    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD",""); // insert ur local password here lol
+    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD","tomemyxmen1997"); // insert ur local password here lol
 
     private static Connection conn = null;
 
@@ -96,8 +96,8 @@ public class matchreport {
 
         //Contiunation with venue and round and total matches
 
-        "m.venue, m.round, " +
-        "COUNT(m.match_ID) OVER (PARTITION BY m.round) AS total_matches " +
+        "m.venue, m.match_round, " +
+        "COUNT(m.match_ID) OVER (PARTITION BY m.match_round) AS total_matches " +
 
         //Joining the tables needed
         "FROM match_record_management m " +
@@ -113,7 +113,7 @@ public class matchreport {
 
         //Order by and grouping
 
-        "ORDER BY m.round DESC";
+        "ORDER BY m.match_round DESC";
 
         try {
 		    if (conn == null || conn.isClosed()) {
@@ -143,7 +143,7 @@ public class matchreport {
                 rs.getInt("away_score"),
                 rs.getString("winner"),
                 rs.getString("venue"),
-                rs.getString("round"),
+                rs.getString("match_round"),
                	rs.getInt("total_matches")
             	);
 

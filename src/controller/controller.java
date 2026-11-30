@@ -1,11 +1,14 @@
 package controller;
 import model.team;
+import model.teamreport;
+import model.topplayer;
 import model.player;
 import model.player.PlayerStatus;
 import model.coach;
+import model.coachreport;
 import model.coach.coach_status;
 import model.match;
-
+import model.matchreport;
 
 import java.sql.Time;
 import java.util.List;
@@ -176,6 +179,21 @@ public class controller
    {
 	return coach.viewNewCoaches();
    }
+
+   //reports
+
+    public List<teamreport> team_performance_report(int year){
+		return teamreport.viewteamreport(year);
+	}
+    public List<coachreport> coach_performance_report(int year){
+		return coachreport.viewcoachreport(year);
+	}
+    public List<matchreport> match_performance_report(int year, int month){
+		return matchreport.viewmatchreport(year,month);
+	}
+    public List<topplayer> player_performance_report(int year, int month){
+		return topplayer.viewtopplayerreport(year,month);
+	}
 }
 
     

@@ -185,7 +185,7 @@ public class match{
 	public static String convertRound(Round round) {
 		switch (round) {
 			case Round_1:
-				return "Round1";
+				return "Round 1";
 			case Round_2:
 				return "Round 2";
 			case Semi_Finals:
@@ -195,10 +195,19 @@ public class match{
 			case Championship:
 				return "Championship";
 			default:
-				throw new IllegalArgumentException("Invalid Round: " + round);
+				throw new IllegalArgumentException("Invalid Round ");
 		}
 	}
-
+	public static String convertVenue(Venue venue) {
+		switch (venue) {
+			case Araneta_Coliseum:
+				return "Smart Araneta Coliseum";
+			case Mall_of_Asia_Arena:
+				return "Mall of Asia Arena";
+			default:
+				throw new IllegalArgumentException("Invalid Venue");
+		}
+	}
     public static List<match> getAllMatches(){
     	List<match> matches = new ArrayList<>();
 
@@ -283,7 +292,7 @@ public class match{
 			pstmt.setInt(5, away_score);
 			pstmt.setInt(6, home_score);
 			pstmt.setInt(7, top_scorer);
-			pstmt.setString(8, venue.name());
+			pstmt.setString(8, convertVenue(venue));
 			pstmt.setString(9, convertRound(round));
 			pstmt.setInt(10, season);
 

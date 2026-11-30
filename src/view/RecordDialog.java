@@ -10,9 +10,7 @@ public class RecordDialog extends JDialog {
 
     private String[] venueOptions = {
             "Mall of Asia Arena",
-            "Smart Araneta Coliseum",
-            "Filoil EcoOil Centre",
-            "UST Quadricentennial Pavilion"
+            "Smart Araneta Coliseum"
     };
 
     private String[] roundOptions = {
