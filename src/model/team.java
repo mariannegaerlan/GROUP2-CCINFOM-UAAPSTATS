@@ -192,7 +192,15 @@ public class team {
 
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+            if(e.getErrorCode() == 1452){
+				System.out.println("Invalid Coach ID: Does not exist.");
+			}
+			else if(e.getErrorCode() == 1062){
+				System.out.println("Team already exists!  Duplicate School Code.");
+			}
+			else{
+				e.printStackTrace();
+			}
             return false;
         }
 	}
