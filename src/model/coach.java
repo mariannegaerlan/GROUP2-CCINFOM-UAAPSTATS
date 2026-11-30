@@ -263,7 +263,20 @@ public class coach {
 
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+            if(e.getErrorCode() == 1062){
+                if(e.getMessage().contains("active_schoolCode")){
+                    System.out.println("This team already has an acitve coach!");
+                }
+                else{
+                    System.out.println("Coach ID already exists!");
+                }
+            }
+            else if (e.getErrorCode() == 1452){
+                System.out.println("Invalid School Code: Team does not exist!");
+            }
+            else{
+                e.printStackTrace();
+            }
             return false;
         }
 	}
