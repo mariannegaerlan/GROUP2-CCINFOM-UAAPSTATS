@@ -106,21 +106,17 @@ public class ReportPanel extends JPanel {
         }
         else if(type == 1){
             columns = new String[]{
-                    "Coach Name", "Championships", "Team Name",
-                    "Total Matches", "Wins", "Losses", "Win Rate"
+                    "Coach Name", "Matches Coached", "Wins", "Losses", "Win Rate"
             };
         }
         else if(type == 2){
             columns = new String[]{
-                    "Top Player", "Jersey No.", "Match Date",
-                    "Home Team", "Away Team"
+                    "Top Player", "Jersey No.", "Number of Games"
             };
         }
         else{
             columns = new String[]{
-                    "Match Date", "Home Team", "Away Team",
-                    "Home Score", "Away Score", "Winner",
-                    "Venue", "Round", "Total Matches"
+                    "Home Team", "Away Team", "Games", "Home Championships", "Away Championships"
             };
         }
 
@@ -181,9 +177,7 @@ public class ReportPanel extends JPanel {
             for (coachreport c : coaches) {
                 tableModel.addRow(new Object[] {
                     c.getFullName(),
-                    c.getTeamChampionships(),
-                    c.getTeamName(),
-                    c.getTotalMatches(),
+                    c.getMatchesCoached(),
                     c.getWins(),
                     c.getLosses(),
                     c.getWinRate()
@@ -198,9 +192,7 @@ public class ReportPanel extends JPanel {
                 tableModel.addRow(new Object[] {
                     c.getTopPlayer(),
                     c.getJerseyNum(),
-                    c.getMatchDate(),
-                    c.getHomeTeamcode(),
-                    c.getAwayTeamcode(),
+                    c.getCount()
 
                 });
             }
@@ -209,15 +201,11 @@ public class ReportPanel extends JPanel {
             List<matchreport> matches = controller.match_performance_report(year, month); 
             for (matchreport c : matches) {
                 tableModel.addRow(new Object[] {
-                    c.getMatchDate(),
                     c.getHomeTeam(),
                     c.getAwayTeam(),
-                    c.getHomeScore(),
-                    c.getAwayScore(),
-                    c.getWinner(),
-                    c.getVenue(),
-                    c.getRound(),
-                    c.getTotalMatches(),
+                    c.getGames(),
+                    c.getHomewins(),
+                    c.getAwaywins()
                 });
             }
             
@@ -232,6 +220,6 @@ public class ReportPanel extends JPanel {
         
 
         // Actual report rows will come from the backend
-        status.setText(period + " | Pending database connection.");
+        status.setText(period + " | Records: " + tableModel.getRowCount());
     }
 }

@@ -227,6 +227,11 @@ public class Theme {
             refreshTable();
         }
 
+        protected void refreshRows()
+        {
+            applyFilters();
+        }
+
         
         private JPanel buildToolbar() {
             JPanel toolbar = new JPanel(new BorderLayout(18, 0));

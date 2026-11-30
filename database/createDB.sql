@@ -105,5 +105,4 @@ CREATE TABLE match_record_management(
     (1,'2026-10-31','ADMU','DLSU',76,73,NULL,'Smart Araneta Coliseum','Round 2',89),
     (2,'2026-10-31','NU','UST',71,75,NULL,'Smart Araneta Coliseum','Round 2',89),
     (3,'2026-10-28','ADU','FEU',73,66,NULL,'Smart Araneta Coliseum','Round 2',89),
-    (4,'2026-10-28','NU','ADMU',69,65,1,'Smart Araneta Coliseum','Round 2',89),
     (5,'2026-10-25','UST','DLSU',92,80,1,'Smart Araneta Coliseum','Round 2',89);

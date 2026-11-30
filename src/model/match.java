@@ -296,6 +296,10 @@ public class match{
 			JOptionPane.showMessageDialog(null, "Invalid Top Scorer ID! Player must be from either home or away team");
 			return false;
 		}
+		if (teamSchedule(match_date, home_teamcode, away_teamcode,0))
+		{
+			return false;
+		}
 		try{
 			PreparedStatement pstmt = conn.prepareStatement(query);
 			pstmt.setInt(1, match_ID);
@@ -364,6 +368,10 @@ public class match{
 			JOptionPane.showMessageDialog(null, "Invalid Top Scorer ID! Player must be from either home or away team");
 			return false;
 		}
+		if (teamSchedule(match_date, home_teamcode, away_teamcode,0))
+		{
+			return false;
+		}
 		String query = "UPDATE match_record_management SET " +
 						"match_date = ?, home_teamcode = ?, away_teamcode = ?, " +
 						"away_score = ?, home_score = ?, top_scorer = ?, " +
@@ -414,7 +422,7 @@ public class match{
 
 	private boolean topScorerOrigin(int top_scorer, String home, String away)
 	{
-		String query = "SELECT EXISTS (SELECT 1 from player_record_management WHERE playerID = ? AND schoolCode in (?,?)";
+		String query = "SELECT EXISTS (SELECT 1 from player_record_management WHERE playerID = ? AND schoolCode in (?,?))";
 
 		try (PreparedStatement pstmt = conn.prepareStatement(query))
 		{
@@ -433,6 +441,40 @@ public class match{
 		return false;
 
 	}
+
+private boolean teamSchedule(LocalDate match_date, String home_teamcode, String away_teamcode, int matchID) {
+
+    String query = "SELECT COUNT(*) FROM match_record_management WHERE match_date = ? AND (home_teamcode IN (?, ?) OR away_teamcode IN (?, ?)) AND (? = 0 OR match_ID <> ?)";
+
+    try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+        pstmt.setDate(1, java.sql.Date.valueOf(match_date));
+        pstmt.setString(2, home_teamcode);
+        pstmt.setString(3, away_teamcode);
+        pstmt.setString(4, home_teamcode);
+        pstmt.setString(5, away_teamcode);
+        pstmt.setInt(6, matchID);
+        pstmt.setInt(7, matchID);
+
+        try (ResultSet rs = pstmt.executeQuery()) {
+
+            if (rs.next() && rs.getInt(1) > 0) {
+                JOptionPane.showMessageDialog(
+                    null,
+                    "A team can only have one game per day!"
+                );
+
+                return true; 
+            }
+        }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
+        return true; 
+    }
+
+    return false; 
+}
 
 // view with filter
 

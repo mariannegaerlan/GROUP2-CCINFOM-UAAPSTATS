@@ -6,12 +6,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDate;
 
 public class topplayer {
-	private String top_player, home_teamcode, away_teamcode;
+	private String top_player;
 	private int jersey_num;
-	private LocalDate match_date;
+	private int count;
 	private static final String DB_URL = System.getenv().getOrDefault("DB_URL","jdbc:mysql://localhost:3306/uaapstats");
     private static final String USER = System.getenv().getOrDefault("DB_USER","root");
     private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD","tomemyxmen1997"); // insert ur local password here lol
@@ -34,12 +33,11 @@ public class topplayer {
 
 	}
 
-	public topplayer(String top_player, int jersey_num, LocalDate match_date, String home_teamcode, String away_teamcode){
+	public topplayer(String top_player, int jersey_num, int count){
 		this.top_player = top_player;
 		this.jersey_num = jersey_num;
-		this.match_date = match_date;
-		this.home_teamcode = home_teamcode;
-		this.away_teamcode = away_teamcode;
+		this.count = count;
+
 	}
 
 	public String getTopPlayer(){
@@ -50,24 +48,16 @@ public class topplayer {
 		return jersey_num;
 	}
 
-	public LocalDate getMatchDate(){
-		return match_date;
-	}
-
-	public String getHomeTeamcode(){
-		return home_teamcode;
-	}
-
-	public String getAwayTeamcode(){
-		return away_teamcode;
+	public int getCount()
+	{
+		return count;
 	}
 
 	public static List <topplayer> viewtopplayerreport(int year, int month){
 		List<topplayer> reportresults = new ArrayList<>();
 
 		String query = "SELECT " +
-        "CONCAT(p.last_name, ', ', p.first_name) AS top_player, p.jersey_num, " +
-        "m.match_date, m.home_teamcode, m.away_teamcode " +
+        "CONCAT(p.last_name, ', ', p.first_name) AS top_player, p.jersey_num, COUNT(*) AS top_scorer_count " +
 
         //From with inner join clause
 
@@ -81,8 +71,8 @@ public class topplayer {
         "AND MONTH(m.match_date) = ? " +
 
         //Ordering by dates in descending order
-
-        "ORDER BY m.match_date DESC";
+		"GROUP BY p.playerID, p.last_name, p.first_name, p.jersey_num " +
+		"ORDER BY top_scorer_count DESC";
 
         if (conn == null){
         	if(!connectDB()){
@@ -101,9 +91,7 @@ public class topplayer {
             	topplayer report = new topplayer(
                 rs.getString("top_player"),
                 rs.getInt("jersey_num"),
-               	rs.getObject("match_date", LocalDate.class),
-                rs.getString("home_teamcode"),
-                rs.getString("away_teamcode")
+                rs.getInt("top_scorer_count")
             );
 
                 reportresults.add(report);

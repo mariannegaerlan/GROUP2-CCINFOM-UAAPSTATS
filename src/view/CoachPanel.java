@@ -11,10 +11,13 @@ import java.time.LocalDate;
 
 import java.util.Collections;
 import java.util.List; 
+import view.TeamPanel;
 
 // draft or placeholder lang 
 public class CoachPanel extends Theme.BaseTablePanel {
         private controller controller = new controller();
+        private TeamPanel teampanel;
+
     private static String[][] loadCoachRows()
     {
         controller controller = new controller();
@@ -70,6 +73,8 @@ public class CoachPanel extends Theme.BaseTablePanel {
                 else if (coach.coach_status.valueOf(newvalues[8]) == coach.coach_status.Active )
                 {
                     newvalues[5] = LocalDate.of(9999,12,31).toString();
+
+                    teampanel.updateCoachID(newvalues[1], Integer.parseInt(oldvalues[0]));
                 }
             }
 
@@ -87,11 +92,12 @@ public class CoachPanel extends Theme.BaseTablePanel {
         return controller.coach_delete(Integer.parseInt(values[0]));
     }
 
-    public CoachPanel() {
+    public CoachPanel(TeamPanel teampanel) {
         super("Coaches",
                 new String[] {"Coach ID", "School Code", "Last Name", "First Name", "Contract Start", "Contract End",
                         "Monthly Salary", "Career Championships", "Status"},
                 loadCoachRows());
+                this.teampanel = teampanel;
     }
      // if status is suspended 
         protected void addCustomMenuItems(JPopupMenu menu){

@@ -2,10 +2,13 @@ package view;
 import java.awt.*;
 import javax.swing.*;
 
+
 public class gui extends JFrame {
     private CardLayout cardLayout = new CardLayout();
     private JPanel pageCards = new JPanel(cardLayout);
     private JButton[] navButtons;
+    private TeamPanel teampanel;
+    private CoachPanel coachPanel;
 
     private String[] pages = {
             "Players", "Coaches", "Matches", "Teams", "Reports"
@@ -90,10 +93,12 @@ public class gui extends JFrame {
 
         pageCards.setBackground(Theme.WHITE);
 
+        teampanel = new TeamPanel();
+        coachPanel = new CoachPanel(teampanel);
         pageCards.add(new PlayerPanel(), "Players");
-        pageCards.add(new CoachPanel(), "Coaches");
+        pageCards.add(coachPanel, "Coaches");
         pageCards.add(new MatchPanel(), "Matches");
-        pageCards.add(new TeamPanel(), "Teams");
+        pageCards.add(teampanel, "Teams");
         pageCards.add(new ReportPanel(), "Reports");
 
         cardLayout.show(pageCards, activePage);

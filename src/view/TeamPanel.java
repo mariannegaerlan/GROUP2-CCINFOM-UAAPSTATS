@@ -66,6 +66,19 @@ public class TeamPanel extends Theme.BaseTablePanel {
         return controller.team_delete(values[0]);
     }
 
+    public void updateCoachID(String schoolCode, int newCoachID)
+    {
+        for (String[] row: rows)
+        {
+            if (row[0].equalsIgnoreCase(schoolCode))
+            {
+                row[3] = String.valueOf(newCoachID);
+                break;
+            }
+        }
+        refreshRows();
+    }
+
     public TeamPanel() {
         super("Teams",
                 new String[] {"School Code", "Team Name", "Year", "Coach ID", "Team Championships"},
