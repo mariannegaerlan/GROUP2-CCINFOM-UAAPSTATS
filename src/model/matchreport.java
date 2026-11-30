@@ -8,6 +8,7 @@ public class matchreport {
 
 	private String home_team, away_team;
 	private int games, homewins, awaywins;
+	private int team1wins, team2wins;
 
 	private static final String DB_URL = System.getenv().getOrDefault("DB_URL","jdbc:mysql://localhost:3306/uaapstats");
     private static final String USER = System.getenv().getOrDefault("DB_USER","root");
@@ -31,10 +32,12 @@ public class matchreport {
 
 	}
 
-	public matchreport( String home_team, String away_team, int games, int homewins, int awaywins){
+	public matchreport( String home_team, String away_team, int games, int team1wins, int team2wins, int homewins, int awaywins){
 		this.home_team = home_team;
 		this.away_team = away_team;
 		this.games = games;
+		this.team1wins = team1wins;
+		this.team2wins = team2wins;
 		this.homewins= homewins;
 		this.awaywins= awaywins;
 
@@ -53,7 +56,12 @@ public class matchreport {
 	public int getGames(){
 		return games;
 	}
-
+	public int getteam1wins(){
+		return team1wins;
+	}
+	public int getteam2wins(){
+		return team2wins;
+	}
 	public int getHomewins(){
 		return homewins;
 	}
@@ -63,8 +71,15 @@ public class matchreport {
 	public static List <matchreport> viewmatchreport(int year, int month){
 		List<matchreport> reportresults = new ArrayList<>();
 
-		String query = "SELECT " +"home.schoolCode AS home_team, " + "away.schoolCode AS away_team, " +"COUNT(*) AS games, " + "home.team_championships AS home_championships, " + "away.team_championships AS away_championships " + "FROM match_record_management m " +"INNER JOIN team_record_management home " + "ON m.home_teamcode = home.schoolCode " + "INNER JOIN team_record_management away " + "ON m.away_teamcode = away.schoolCode " + "WHERE home.schoolCode < away.schoolCode " +"AND YEAR(m.match_date) = ? " +
-    "AND MONTH(m.match_date) = ? " + "GROUP BY home.schoolCode, away.schoolCode, " +"home.team_championships, away.team_championships " + "ORDER BY games DESC";
+		String query = "SELECT " +"team1.schoolCode AS team1, " + "team2.schoolCode AS team2, " +"COUNT(*) AS games, " + 
+		"SUM(CASE WHEN (m.home_teamcode = team1.schoolCode AND m.home_score > m.away_score) OR (m.away_teamcode = team1.schoolCode AND m.away_score > m.home_score) THEN 1 ELSE 0 END) AS team1_wins," +
+		"SUM(CASE WHEN (m.home_teamcode = team2.schoolCode AND m.home_score > m.away_score) OR (m.away_teamcode = team2.schoolCode AND m.away_score > m.home_score) THEN 1 ELSE 0 END) AS team2_wins, " +
+		"team1.team_championships AS team1_championships, " + "team2.team_championships AS team2_championships " + "FROM match_record_management m " + "INNER JOIN team_record_management team1 " +
+		"ON team1.schoolCode = LEAST(m.home_teamcode, m.away_teamcode) " +
+		"INNER JOIN team_record_management team2 " +
+		"ON team2.schoolCode = GREATEST(m.home_teamcode, m.away_teamcode) " +
+		"WHERE YEAR(m.match_date) = ? " +
+		"AND MONTH(m.match_date) = ? " + "GROUP BY team1.schoolCode, team2.schoolCode, " +" team1.team_championships, team2.team_championships " + "ORDER BY games DESC";
 
         try {
 		    if (conn == null || conn.isClosed()) {
@@ -87,11 +102,13 @@ public class matchreport {
 
             while(rs.next()){
             	matchreport report = new matchreport(
-                rs.getString("home_team"),
-                rs.getString("away_team"),
+                rs.getString("team1"),
+                rs.getString("team2"),
                 rs.getInt("games"),
-                rs.getInt("home_championships"),
-                rs.getInt("away_championships")
+				rs.getInt("team1_wins"),
+				rs.getInt("team2_wins"),
+                rs.getInt("team1_championships"),
+                rs.getInt("team2_championships")
             	);
 
             	reportresults.add(report);

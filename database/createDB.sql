@@ -9,7 +9,7 @@ CREATE TABLE team_record_management(
     schoolCode VARCHAR(4) PRIMARY KEY,
     team_name VARCHAR(35) NOT NULL DEFAULT '',
     year INT(6) NOT NULL,
-    coach_ID INT NOT NULL DEFAULT 0,
+    coach_ID INT NULL DEFAULT 0,
     team_championships INT DEFAULT 0
 
 );

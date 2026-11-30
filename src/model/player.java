@@ -353,7 +353,6 @@ public class player {
 			pstmt.setInt(11, total_steals);
 			pstmt.setTime(12, minutes_played);
 			pstmt.setString(13, playerStatus.name());
-            pstmt.setInt(14, this.playerID);
             return pstmt.executeUpdate() > 0;
 
 
@@ -418,6 +417,7 @@ public class player {
 			pstmt.setInt(10, total_steals);
 			pstmt.setTime(11, minutes_played);
 			pstmt.setString(12, playerStatus.name());
+            pstmt.setInt(13, this.playerID);
             return pstmt.executeUpdate() > 0;
 
 

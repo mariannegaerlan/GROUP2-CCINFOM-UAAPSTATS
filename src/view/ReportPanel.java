@@ -106,7 +106,7 @@ public class ReportPanel extends JPanel {
         }
         else if(type == 1){
             columns = new String[]{
-                    "Coach Name", "Matches Coached", "Wins", "Losses", "Win Rate"
+                    "Coach Name", "Matches Coached", "Wins", "Losses", "Win Rate", "Career Championships"
             };
         }
         else if(type == 2){
@@ -116,7 +116,7 @@ public class ReportPanel extends JPanel {
         }
         else{
             columns = new String[]{
-                    "Home Team", "Away Team", "Games", "Home Championships", "Away Championships"
+                    "Team 1", "Team 2", "Games", "Team 1 Wins", "Team 2 Wins","Team 1 Championships", "Team 2 Championships"
             };
         }
 
@@ -180,7 +180,8 @@ public class ReportPanel extends JPanel {
                     c.getMatchesCoached(),
                     c.getWins(),
                     c.getLosses(),
-                    c.getWinRate()
+                    c.getWinRate(),
+                    c.getChampionships()
                 });
             }
             
@@ -204,6 +205,8 @@ public class ReportPanel extends JPanel {
                     c.getHomeTeam(),
                     c.getAwayTeam(),
                     c.getGames(),
+                    c.getteam1wins(),
+                    c.getteam2wins(),
                     c.getHomewins(),
                     c.getAwaywins()
                 });

@@ -166,6 +166,13 @@ public class RecordDialog extends JDialog {
                         field.setEditable(false);
                         field.setBackground(Color.LIGHT_GRAY);  
                     }
+                } else if (title.toLowerCase().startsWith("add"))
+                {
+                    if (columns[i].equalsIgnoreCase("Coach ID") && title.toLowerCase().contains("team"))
+                    {
+                        field.setEditable(false);
+                        field.setBackground(Color.LIGHT_GRAY);  
+                    }         
                 }
 
                 fields[i] = field;

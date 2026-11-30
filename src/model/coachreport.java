@@ -5,7 +5,7 @@ import java.util.List;
 
 public class coachreport {
 	private String full_name;
-	private int matches_coached, wins, losses;
+	private int matches_coached, wins, losses, career_championships;
 	private double win_rate;
 
 	private static final String DB_URL = System.getenv().getOrDefault("DB_URL","jdbc:mysql://localhost:3306/uaapstats");
@@ -29,12 +29,13 @@ public class coachreport {
 
 	}
 
-	public coachreport(String full_name,  int matches_coached, int wins, int losses, double win_rate){
+	public coachreport(String full_name,  int matches_coached, int wins, int losses, double win_rate, int career_championships){
 		this.full_name = full_name;
 		this.matches_coached = matches_coached;
 		this.wins = wins;
 		this.losses = losses;
 		this.win_rate = win_rate;
+		this.career_championships = career_championships;
 	}
 
 	public String getFullName(){
@@ -58,7 +59,9 @@ public class coachreport {
 	public double getWinRate(){
 		return win_rate;
 	}
-
+	public int getChampionships(){
+		return career_championships;
+	}
 	public static List <coachreport> viewcoachreport(int year){
 		List<coachreport> reportresults = new ArrayList<>();
 
@@ -85,7 +88,9 @@ public class coachreport {
         "WHEN (m.home_teamcode = c.schoolCode AND m.home_score > m.away_score) " +
         "OR (m.away_teamcode = c.schoolCode AND m.away_score > m.home_score) " +
         "THEN 1 ELSE 0 END) * 100.0 / " +
-        "NULLIF(COUNT(DISTINCT m.match_ID), 0), 2) AS win_rate " +
+        "NULLIF(COUNT(DISTINCT m.match_ID), 0), 2) AS win_rate, " +
+
+		"c.career_championships " +
 
         //Joining the needed tables
 
@@ -94,13 +99,12 @@ public class coachreport {
         "ON (m.home_teamcode = c.schoolcode OR m.away_teamcode = c.schoolcode)" +
         "AND m.match_date >= c.contract_start " +
         "AND m.match_date <= c.contract_end " +
+		"AND YEAR(m.match_date) = ? " +
 
-        //Where condition
-
-        "WHERE (m.match_date IS NULL OR YEAR(m.match_date) = ?) " +
 
         //For the aggregate functions
-        "GROUP BY c.first_name, c.last_name";
+        "GROUP BY c.coach_ID,c.first_name, c.last_name, c.career_championships " + 
+		"ORDER BY c.career_championships DESC, win_rate DESC";
 
         try {
 		    if (conn == null || conn.isClosed()) {
@@ -126,7 +130,8 @@ public class coachreport {
 				rs.getInt("matches_coached"),
 				rs.getInt("wins"),
 				rs.getInt("losses"),
-				rs.getDouble("win_rate")
+				rs.getDouble("win_rate"),
+				rs.getInt("career_championships")
 				);
 
 				reportresults.add(report);

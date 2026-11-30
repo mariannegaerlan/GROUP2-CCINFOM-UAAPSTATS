@@ -37,7 +37,7 @@ public class TeamPanel extends Theme.BaseTablePanel {
     {
         try
         {
-            return controller.team_insert(values[0], values[1], Integer.parseInt(values[2]),Integer.parseInt(values[3]),Integer.parseInt(values[4]));
+            return controller.team_insert(values[0], values[1], Integer.parseInt(values[2]),0,Integer.parseInt(values[4]));
             
         }
         catch (NumberFormatException e)

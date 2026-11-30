@@ -184,7 +184,7 @@ public class team {
 			pstmt.setString(1, schoolCode);
 			pstmt.setString(2, team_name);
 			pstmt.setInt(3, year);
-			pstmt.setInt(4, coach_ID);
+			pstmt.setNull(4, java.sql.Types.INTEGER);
 			pstmt.setInt(5, team_championships);
             System.err.println("Data inserted:");
             System.out.println("SchoolCode: " + schoolCode + "| team_name: " + team_name + "| year: " + year + "| coach_ID: " + coach_ID + "| team_championships: " + team_championships);
@@ -195,7 +195,7 @@ public class team {
 		} catch (SQLException e)
         {
             if(e.getErrorCode() == 1452){
-				JOptionPane.showMessageDialog(null,"Invalid Team ID: Does not exist.");
+				JOptionPane.showMessageDialog(null,"Invalid Team ID: Coach Does not exist.");
 			}
 			else if(e.getErrorCode() == 1062){
 				JOptionPane.showMessageDialog(null,"School Code Already Exists");
