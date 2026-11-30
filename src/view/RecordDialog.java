@@ -20,6 +20,19 @@ public class RecordDialog extends JDialog {
             "Finals"
     };
 
+    private String[] player_statusOptions = {
+        "Bench",
+        "Active", 
+        "Injured", 
+        "Suspended"
+    };
+
+    private String[] coach_statusOptions = {
+        "Active", 
+        "Suspended",
+        "Retired"
+    };
+
     public RecordDialog(Window parent, String title, String[] columns, String[] existingValues) {
         super(parent, title, ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -33,6 +46,7 @@ public class RecordDialog extends JDialog {
         fields = new JComponent[columns.length];
 
         for (int i = 0; i < columns.length; i++) {
+            String[] options = null;
             JLabel label = new JLabel(columns[i]);
             label.setFont(Theme.font(13, Font.BOLD));
             label.setForeground(Theme.TEXT);
@@ -42,9 +56,22 @@ public class RecordDialog extends JDialog {
                 initialText = existingValues[i];
             }
 
-            // Dropdown for Venue and Round
-            if (columns[i].equalsIgnoreCase("Venue") || columns[i].equalsIgnoreCase("Round")) {
-                String[] options = columns[i].equalsIgnoreCase("Venue") ? venueOptions : roundOptions;
+            // Dropdown for Venue, Round, Player status and Coach status
+
+            if (columns[i].equalsIgnoreCase("Venue")) {
+                options = venueOptions;
+            } else if (columns[i].equalsIgnoreCase("Round")) {
+                options = roundOptions;
+            } else if (columns[i].equalsIgnoreCase("Status")) {
+                // Differentiate between Player Status and Coach Status using the dialog title
+                if (title.toLowerCase().contains("player")) {
+                    options = player_statusOptions;
+                } else if (title.toLowerCase().contains("coach")) {
+                    options = coach_statusOptions;
+                }
+            }
+
+            if(options !=null){
                 JComboBox<String> dropdown = new JComboBox<>(options);
                 dropdown.setEditable(false);
                 dropdown.setFont(Theme.font(13, Font.PLAIN));
@@ -57,7 +84,7 @@ public class RecordDialog extends JDialog {
                         if (initialText.equalsIgnoreCase("Mall of Asia")) {
                             initialText = "Mall of Asia Arena";
                         }
-                    } else {
+                    } else if (columns[i].equalsIgnoreCase("Round")) {
                         if (initialText.equalsIgnoreCase("Round1")) {
                             initialText = "Round 1";
                         } else if (initialText.equalsIgnoreCase("Semi-Finals")) {
