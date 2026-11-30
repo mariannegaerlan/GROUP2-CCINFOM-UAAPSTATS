@@ -62,7 +62,8 @@ public class RecordDialog extends JDialog {
                 options = venueOptions;
             } else if (columns[i].equalsIgnoreCase("Round")) {
                 options = roundOptions;
-            } else if (columns[i].equalsIgnoreCase("Status")) {
+            }
+            else if (columns[i].equalsIgnoreCase("Status")) {
                 // Differentiate between Player Status and Coach Status using the dialog title
                 if (title.toLowerCase().contains("player")) {
                     options = player_statusOptions;
@@ -108,6 +109,12 @@ public class RecordDialog extends JDialog {
                 fields[i] = dropdown;
                 formPanel.add(label);
                 formPanel.add(dropdown);
+            }else if (columns[i].equalsIgnoreCase("Contract Start") || columns[i].equalsIgnoreCase("Contract End")) {
+                DatePickerPanel datePicker = new DatePickerPanel(initialText);
+                fields[i] = datePicker;
+                formPanel.add(label);
+                formPanel.add(datePicker);
+
             } else {
                 JTextField field = new JTextField(initialText, 20);
                 field.setFont(Theme.font(13, Font.PLAIN));
@@ -156,6 +163,8 @@ public class RecordDialog extends JDialog {
             for (int i = 0; i < columns.length; i++) {
                 if (fields[i] instanceof JComboBox) {
                     savedValues[i] = String.valueOf(((JComboBox<?>) fields[i]).getSelectedItem());
+                } else if (fields[i] instanceof DatePickerPanel) {
+                    savedValues[i] = ((DatePickerPanel) fields[i]).getDateString();
                 } else {
                     savedValues[i] = ((JTextField) fields[i]).getText().trim();
                 }
