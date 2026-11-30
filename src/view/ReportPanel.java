@@ -13,6 +13,14 @@ public class ReportPanel extends JPanel {
 
     private JTextField yearField = new JTextField("2026", 5);
 
+     private JComboBox<String> monthBox = new JComboBox<>(new String[]{
+            "January", "February", "March", "April",
+            "May", "June", "July", "August",
+            "September", "October", "November", "December"
+    });
+    
+   
+
     private DefaultTableModel tableModel = new DefaultTableModel(){
         public boolean isCellEditable(int row, int column){
             return false;
@@ -41,6 +49,8 @@ public class ReportPanel extends JPanel {
         top.add(reportType);
         top.add(new JLabel("Year:"));
         top.add(yearField);
+        top.add(new JLabel("Month:"));
+        top.add(monthBox);
         top.add(generate);
 
         add(top, BorderLayout.NORTH);
@@ -126,6 +136,11 @@ public class ReportPanel extends JPanel {
         updateColumns();
 
         String period = "Year: " + year;
+        
+        if(reportType.getSelectedIndex() >= 2){
+            period += " | Month: " + monthBox.getSelectedItem();
+        }
+        
         
 
         // Actual report rows will come from the backend
