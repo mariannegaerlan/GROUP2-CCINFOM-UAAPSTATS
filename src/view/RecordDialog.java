@@ -115,6 +115,11 @@ public class RecordDialog extends JDialog {
                 formPanel.add(label);
                 formPanel.add(datePicker);
 
+            }else if(columns[i].equalsIgnoreCase("Minutes Played")){
+                TimePickerPanel timePicker = new TimePickerPanel(initialText); 
+                fields[i] = timePicker; 
+                formPanel.add(label); 
+                formPanel.add(timePicker);
             } else {
                 JTextField field = new JTextField(initialText, 20);
                 field.setFont(Theme.font(13, Font.PLAIN));
@@ -165,7 +170,10 @@ public class RecordDialog extends JDialog {
                     savedValues[i] = String.valueOf(((JComboBox<?>) fields[i]).getSelectedItem());
                 } else if (fields[i] instanceof DatePickerPanel) {
                     savedValues[i] = ((DatePickerPanel) fields[i]).getDateString();
-                } else {
+                } else if(fields[i] instanceof TimePickerPanel){
+                    savedValues[i] = ((TimePickerPanel) fields[i]).getTimeString();
+                }
+                else {
                     savedValues[i] = ((JTextField) fields[i]).getText().trim();
                 }
             }
