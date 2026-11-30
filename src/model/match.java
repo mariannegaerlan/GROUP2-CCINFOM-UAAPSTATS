@@ -7,6 +7,9 @@ import java.sql.Statement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.swing.JOptionPane;
+
 import java.time.LocalDate;
 
 public class match{
@@ -283,6 +286,16 @@ public class match{
 	public boolean match_record_insert(int match_ID, LocalDate match_date, String home_teamcode, String away_teamcode, int away_score, int home_score, int top_scorer, Venue venue, Round round, int season){
 		String query = "INSERT INTO match_record_management( match_ID, match_date, home_teamcode, away_teamcode, away_score, home_score, top_scorer, venue, match_round, season) VALUES (?,?,?,?,?,?,?,?,?,?)";
 
+		if (home_teamcode.equalsIgnoreCase(away_teamcode))
+		{
+			JOptionPane.showMessageDialog(null, "Home and Away Team Cant have the same code");
+			return false;
+		}
+		if (!topScorerOrigin(top_scorer, home_teamcode, away_teamcode))
+		{
+			JOptionPane.showMessageDialog(null, "Invalid Top Scorer ID! Player must be from either home or away team");
+			return false;
+		}
 		try{
 			PreparedStatement pstmt = conn.prepareStatement(query);
 			pstmt.setInt(1, match_ID);
@@ -298,20 +311,24 @@ public class match{
 
 			return pstmt.executeUpdate() > 0;
 		} catch(SQLException e){
-			if(e.getErrorCode() == 1452){
+			if (e.getErrorCode() == 1062)
+			{
+				JOptionPane.showMessageDialog(null,"Match ID Already Exists!");
+			}
+			else if(e.getErrorCode() == 1452){
 				String errorMessage = e.getMessage();
 
 				if(errorMessage.contains("top_scorer")){
-					System.out.println("Invalid Top Scorer ID: Player does not exist!");
+					JOptionPane.showMessageDialog(null,"Invalid Top Scorer ID: Player does not exist!");
 				}
 				else if(errorMessage.contains("home_teamcode")){
-					System.out.println("Invalid Home Team Code: Team does not exist!");
+					JOptionPane.showMessageDialog(null,"Invalid Home Team Code: Team does not exist!");
 				}
 				else if(errorMessage.contains("away_teamcode")){
-					System.out.println("Invalid Away Team Code: Team does not exist!");
+					JOptionPane.showMessageDialog(null,"Invalid Away Team Code: Team does not exist!");
 				}
 				else{
-					System.out.println("Invalid foreign key reference!");
+					JOptionPane.showMessageDialog(null,"Invalid foreign key reference!");
 				}
 			}
 			else{
@@ -336,10 +353,22 @@ public class match{
 	}
 
 	public boolean match_record_update(LocalDate match_date, String home_teamcode, String away_teamcode, int away_score, int home_score, int top_scorer, Venue venue, Round round, int season){
+
+		if (home_teamcode.equalsIgnoreCase(away_teamcode))
+		{
+			JOptionPane.showMessageDialog(null, "Home and Away Team Cant have the same code");
+			return false;
+		}
+		if (!topScorerOrigin(top_scorer, home_teamcode, away_teamcode))
+		{
+			JOptionPane.showMessageDialog(null, "Invalid Top Scorer ID! Player must be from either home or away team");
+			return false;
+		}
 		String query = "UPDATE match_record_management SET " +
 						"match_date = ?, home_teamcode = ?, away_teamcode = ?, " +
 						"away_score = ?, home_score = ?, top_scorer = ?, " +
-						"venue = ?, round = ?, season = ? WHERE match_ID = ?";
+						"venue = ?, match_round = ?, season = ? WHERE match_ID = ?";
+		
 		try{
 			PreparedStatement pstmt = conn.prepareStatement(query);
 			pstmt.setDate(1, java.sql.Date.valueOf(match_date));
@@ -354,10 +383,55 @@ public class match{
 			pstmt.setInt(10, match_ID);
 
 			return pstmt.executeUpdate() > 0;
-		} catch(SQLException e){
+			} catch(SQLException e){
+				if (e.getErrorCode() == 1062)
+				{
+					JOptionPane.showMessageDialog(null,"Match ID Already Exists!");
+				}
+				else if(e.getErrorCode() == 1452){
+					String errorMessage = e.getMessage();
+
+					if(errorMessage.contains("top_scorer")){
+						JOptionPane.showMessageDialog(null,"Invalid Top Scorer ID: Player does not exist!");
+					}
+					else if(errorMessage.contains("home_teamcode")){
+						JOptionPane.showMessageDialog(null,"Invalid Home Team Code: Team does not exist!");
+					}
+					else if(errorMessage.contains("away_teamcode")){
+						JOptionPane.showMessageDialog(null,"Invalid Away Team Code: Team does not exist!");
+					}
+					else{
+						JOptionPane.showMessageDialog(null,"Invalid foreign key reference!");
+					}
+				}
+				else{
+					e.printStackTrace();
+				}
+				return false;
+			}
+
+	}
+
+	private boolean topScorerOrigin(int top_scorer, String home, String away)
+	{
+		String query = "SELECT EXISTS (SELECT 1 from player_record_management WHERE playerID = ? AND schoolCode in (?,?)";
+
+		try (PreparedStatement pstmt = conn.prepareStatement(query))
+		{
+			pstmt.setInt(1, top_scorer);
+			pstmt.setString(2, home);
+			pstmt.setString(3, away);
+
+			ResultSet rs = pstmt.executeQuery();
+
+			if (rs.next()) { return rs.getBoolean(1);}
+
+		} catch(SQLException e)
+		{
 			e.printStackTrace();
-			return false;
 		}
+		return false;
+
 	}
 
 // view with filter

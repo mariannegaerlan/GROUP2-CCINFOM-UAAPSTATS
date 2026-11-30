@@ -44,6 +44,11 @@ public class MatchPanel extends Theme.BaseTablePanel {
     @Override 
     protected boolean insertRecord(String[] values)
     {
+        if (values[2].equalsIgnoreCase( values[3]))
+        {
+            JOptionPane.showMessageDialog(null, "Two teams can't compete against each other");
+            return false;
+        }
         try
         {
             return controller.match_insert(Integer.parseInt(values[0]), LocalDate.parse(values[1]), values[2], values[3], Integer.parseInt(values[4]),Integer.parseInt(values[5]), Integer.parseInt(values[6]), match.parseVenue(values[7]), match.parseRound(values[8]), Integer.parseInt(values[9]));
@@ -59,6 +64,11 @@ public class MatchPanel extends Theme.BaseTablePanel {
     @Override 
     protected boolean updateRecord(String[] oldvalues, String[] newvalues)
     {
+        if (newvalues[2].equalsIgnoreCase( newvalues[3]))
+        {
+            JOptionPane.showMessageDialog(null, "Two teams can't compete against each other");
+            return false;
+        }
         try
         {
             return controller.match_update(Integer.parseInt(oldvalues[0]), LocalDate.parse(newvalues[1]), newvalues[2], newvalues[3], Integer.parseInt(newvalues[4]),Integer.parseInt(newvalues[5]), Integer.parseInt(newvalues[6]), match.parseVenue(newvalues[7]),match.parseRound(newvalues[8]), Integer.parseInt(newvalues[9]));

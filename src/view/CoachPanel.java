@@ -59,7 +59,21 @@ public class CoachPanel extends Theme.BaseTablePanel {
     {
         try
         {
-            return controller.coach_update(Integer.parseInt(oldvalues[0]), newvalues[1], newvalues[2], newvalues[3], LocalDate.parse(newvalues[4]), LocalDate.parse(newvalues[5]), Double.parseDouble(newvalues[6]), Integer.parseInt(newvalues[7]), coach.coach_status.valueOf(newvalues[8]));
+            boolean success = controller.coach_update(Integer.parseInt(oldvalues[0]), newvalues[1], newvalues[2], newvalues[3], LocalDate.parse(newvalues[4]), LocalDate.parse(newvalues[5]), Double.parseDouble(newvalues[6]), Integer.parseInt(newvalues[7]), coach.coach_status.valueOf(newvalues[8]));
+
+            if (success)
+            {
+                if (coach.coach_status.valueOf(newvalues[8]) == coach.coach_status.Retired )
+                {
+                    newvalues[5] = LocalDate.now().toString();
+                }
+                else if (coach.coach_status.valueOf(newvalues[8]) == coach.coach_status.Active )
+                {
+                    newvalues[5] = LocalDate.of(9999,12,31).toString();
+                }
+            }
+
+            return success;
         }
         catch (NumberFormatException e)
         {

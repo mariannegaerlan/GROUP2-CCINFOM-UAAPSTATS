@@ -7,6 +7,9 @@ import java.sql.Statement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.swing.JOptionPane;
+
 import java.time.LocalDate;
 
 
@@ -243,11 +246,37 @@ public class coach {
 	public boolean coach_record_insert(int coach_ID, String schoolCode, String last_name, String first_name, LocalDate contract_start, LocalDate contract_end, double monthly_salary, int career_championships, coach_status coachStatus)
 	{
 
+        if (coachStatus == coach_status.Active)
+        {
+            contract_end = LocalDate.of(9999,12,31);
+            String checkquery = "SELECT EXISTS( SELECT 1 FROM coach_record_management WHERE schoolCode = ? AND coach_status = 'Active') ";
+            try 
+            {
+                PreparedStatement checkstmt = conn.prepareStatement(checkquery);
+                checkstmt.setString(1, schoolCode);
+
+                try (ResultSet rs = checkstmt.executeQuery())
+                {
+                    if (rs.next() && rs.getBoolean(1))
+                    {
+                        JOptionPane.showMessageDialog(null,"This team already has an active coach!");
+                        return false;
+                    }
+                }
+                
+            }
+            catch (SQLException e)
+            {
+                e.printStackTrace();
+                return false;
+            }
+        }
+
 		String query = "INSERT INTO coach_record_management(coach_ID,  schoolCode,  last_name,  first_name,  contract_start,  contract_end,  monthly_salary,  career_championships,  coach_status) VALUES (?,?,?,?,?, ?,?,?,?)";
 
-		try
+		try (PreparedStatement pstmt = conn.prepareStatement(query))
 		{
-			PreparedStatement pstmt = conn.prepareStatement(query);
+			
 			pstmt.setInt(1, coach_ID);
 			pstmt.setString(2, schoolCode);
 			pstmt.setString(3, last_name);
@@ -264,15 +293,11 @@ public class coach {
 		} catch (SQLException e)
         {
             if(e.getErrorCode() == 1062){
-                if(e.getMessage().contains("active_schoolCode")){
-                    System.out.println("This team already has an acitve coach!");
-                }
-                else{
-                    System.out.println("Coach ID already exists!");
-                }
+                   JOptionPane.showMessageDialog(null,"Coach ID already exists!");
+                
             }
             else if (e.getErrorCode() == 1452){
-                System.out.println("Invalid School Code: Team does not exist!");
+                JOptionPane.showMessageDialog(null,"Invalid School Code: Team does not exist!");
             }
             else{
                 e.printStackTrace();
@@ -294,13 +319,79 @@ public class coach {
 
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+            if (e.getErrorCode() == 1451)
+            {
+                JOptionPane.showMessageDialog(null, "Cannot delete this coach because they are currently assigned to a  team");
+            }
+            else
+            {
+                e.printStackTrace();
+            }
             return false;
         }
 	}
 	public boolean coach_record_update(String schoolCode, String last_name, String first_name, LocalDate contract_start, LocalDate contract_end, double monthly_salary, int career_championships, coach_status coachStatus)
 	{
-		String query = "UPDATE coach_record_management SET schoolCode = ?, last_name = ?, first_name = ? ,contract_start = ?, contract_end = ?, monthly_salary = ?, career_championships = ?, coach_status = ? WHERE coachID = ?";
+   
+        try
+        {
+            String checkquery = "SELECT coach_status FROM coach_record_management WHERE coach_ID = ?";
+            coach_status oldstatus;
+            try (PreparedStatement checkstmt = conn.prepareStatement(checkquery))
+            {
+                checkstmt.setInt(1, this.coach_ID);
+                try (ResultSet rs = checkstmt.executeQuery())
+                {
+                    if (!rs.next())
+                    {
+                        return false;
+                    }
+                    oldstatus = coach_status.valueOf(rs.getString("coach_status"));
+                }
+            }
+
+            if ((oldstatus == coach_status.Active || oldstatus == coach_status.Suspended)&& coachStatus == coach_status.Retired)
+            {
+                contract_end = LocalDate.now();
+            }
+            else if (coachStatus == coach_status.Active)
+            {
+                contract_end = LocalDate.of(9999,12, 31);
+            }
+
+        if (coachStatus == coach_status.Active)
+        {
+            contract_end = LocalDate.of(9999,12,31);
+            String activequery = "SELECT EXISTS( SELECT 1 FROM coach_record_management WHERE schoolCode = ? AND coach_status = 'Active' AND coach_ID != ?) ";
+            try 
+            {
+                PreparedStatement checkstmt = conn.prepareStatement(activequery);
+                checkstmt.setString(1, schoolCode);
+                checkstmt.setInt(2, this.coach_ID);
+
+                try (ResultSet rs = checkstmt.executeQuery())
+                {
+                    if (rs.next() && rs.getBoolean(1))
+                    {
+                        JOptionPane.showMessageDialog(null,"This team already has an active coach!");
+                        return false;
+                    }
+                }
+                
+            }
+            catch (SQLException e)
+            {
+                e.printStackTrace();
+                return false;
+            }
+        }
+        } catch (SQLException e)
+            {
+                e.printStackTrace();
+                return false;
+            }
+        
+		String query = "UPDATE coach_record_management SET schoolCode = ?, last_name = ?, first_name = ? ,contract_start = ?, contract_end = ?, monthly_salary = ?, career_championships = ?, coach_status = ? WHERE coach_ID = ?";
 
 		try
 		{
@@ -318,9 +409,19 @@ public class coach {
             return pstmt.executeUpdate() > 0;
 
 
+
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+            if(e.getErrorCode() == 1062){
+                   JOptionPane.showMessageDialog(null,"Coach ID already exists!");
+                
+            }
+            else if (e.getErrorCode() == 1452){
+                JOptionPane.showMessageDialog(null,"Invalid School Code: Team does not exist!");
+            }
+            else{
+                e.printStackTrace();
+            }
             return false;
         }
 	}

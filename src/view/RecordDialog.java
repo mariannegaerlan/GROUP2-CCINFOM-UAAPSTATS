@@ -44,7 +44,9 @@ public class RecordDialog extends JDialog {
         formPanel.setBorder(BorderFactory.createEmptyBorder(20, 25, 15, 25));
 
         fields = new JComponent[columns.length];
-
+        
+        JComboBox<String> coachstatus = null;
+        DatePickerPanel contractEndPicker = null;
         for (int i = 0; i < columns.length; i++) {
             String[] options = null;
             JLabel label = new JLabel(columns[i]);
@@ -107,10 +109,18 @@ public class RecordDialog extends JDialog {
                 }
 
                 fields[i] = dropdown;
+                if (columns[i].equalsIgnoreCase("Status") && title.toLowerCase().contains("coach"))
+                {
+                    coachstatus = dropdown;
+                }
                 formPanel.add(label);
                 formPanel.add(dropdown);
             }else if (columns[i].equalsIgnoreCase("Contract Start") || columns[i].equalsIgnoreCase("Contract End") || columns[i].equalsIgnoreCase("Match Date")) {
                 DatePickerPanel datePicker = new DatePickerPanel(initialText);
+                if (columns[i].equalsIgnoreCase("Contract End") && title.toLowerCase().contains("coach"))
+                {
+                    contractEndPicker = datePicker;
+                }
                 fields[i] = datePicker;
                 formPanel.add(label);
                 formPanel.add(datePicker);
@@ -129,11 +139,56 @@ public class RecordDialog extends JDialog {
                         BorderFactory.createEmptyBorder(5, 8, 5, 8)
                 ));
 
+                if (title.toLowerCase().startsWith("edit"))
+                {
+                    if (columns[i].equalsIgnoreCase("School Code") && title.toLowerCase().contains("team"))
+                    {
+                        field.setEditable(false);
+                        field.setBackground(Color.LIGHT_GRAY);
+                    }
+                    if (columns[i].equalsIgnoreCase("Coach ID") && title.toLowerCase().contains("coach"))
+                    {
+                        field.setEditable(false);
+                        field.setBackground(Color.LIGHT_GRAY);
+                    }
+                    if (columns[i].equalsIgnoreCase("Match ID") && title.toLowerCase().contains("match"))
+                    {
+                        field.setEditable(false);
+                        field.setBackground(Color.LIGHT_GRAY);
+                    }
+                    if (columns[i].equalsIgnoreCase("Player ID") && title.toLowerCase().contains("player"))
+                    {
+                        field.setEditable(false);
+                        field.setBackground(Color.LIGHT_GRAY);
+                    }
+                }
+
                 fields[i] = field;
                 formPanel.add(label);
                 formPanel.add(field);
             }
         }
+
+        if (coachstatus !=null && contractEndPicker !=null)
+        {
+            final JComboBox<String> statusDropDown = coachstatus;
+            final DatePickerPanel endDatePicker = contractEndPicker;
+
+            Runnable updateContractEnd = () ->
+            {
+                boolean isActive = "Active".equals(statusDropDown.getSelectedItem());
+                endDatePicker.setEnabled(!isActive);
+                if (isActive)
+                {
+                    endDatePicker.setDateString("9999-12-31");
+                }
+            };
+
+            statusDropDown.addActionListener(e -> updateContractEnd.run());
+            updateContractEnd.run();
+        }
+
+        
 
         // Bottom buttons panel
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 12));

@@ -9,6 +9,8 @@ import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JOptionPane;
+
 
 public class player {
 
@@ -357,7 +359,16 @@ public class player {
 
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+            if(e.getErrorCode() == 1062){
+                   JOptionPane.showMessageDialog(null,"Player ID ID already exists!");
+                
+            }
+            else if (e.getErrorCode() == 1452){
+                JOptionPane.showMessageDialog(null,"Invalid School Code: Team does not exist!");
+            }
+            else{
+                e.printStackTrace();
+            }
             return false;
         }
 	}
@@ -373,9 +384,17 @@ public class player {
             return pstmt.executeUpdate() > 0;
 
 
+
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+            if (e.getErrorCode() == 1451)
+            {
+                JOptionPane.showMessageDialog(null, "Cannot delete this player because they are currently assigned to a match as a top scorer");
+            }
+            else
+            {
+                e.printStackTrace();
+            }
             return false;
         }
 	}
@@ -405,7 +424,16 @@ public class player {
 
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+            if(e.getErrorCode() == 1062){
+                   JOptionPane.showMessageDialog(null,"Player ID ID already exists!");
+                
+            }
+            else if (e.getErrorCode() == 1452){
+                JOptionPane.showMessageDialog(null,"Invalid School Code: Team does not exist!");
+            }
+            else{
+                e.printStackTrace();
+            }
             return false;
         }
 	}

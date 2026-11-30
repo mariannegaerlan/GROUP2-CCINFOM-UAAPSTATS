@@ -9,6 +9,8 @@ import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JOptionPane;
+
 public class team {
 
 	//Team attributes
@@ -193,10 +195,10 @@ public class team {
 		} catch (SQLException e)
         {
             if(e.getErrorCode() == 1452){
-				System.out.println("Invalid Coach ID: Does not exist.");
+				JOptionPane.showMessageDialog(null,"Invalid Team ID: Does not exist.");
 			}
 			else if(e.getErrorCode() == 1062){
-				System.out.println("Team already exists!  Duplicate School Code.");
+				JOptionPane.showMessageDialog(null,"School Code Already Exists");
 			}
 			else{
 				e.printStackTrace();
@@ -228,7 +230,12 @@ public class team {
 
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+             if(e.getErrorCode() == 1451){
+				JOptionPane.showMessageDialog(null,"Cannot Delete this team because it is referenced by existing players/coaches/matches");
+			}
+			else{
+				e.printStackTrace();
+			}
             return false;
         }
 	}
@@ -262,7 +269,15 @@ public class team {
 
 		} catch (SQLException e)
         {
-            e.printStackTrace();
+             if(e.getErrorCode() == 1062){
+				JOptionPane.showMessageDialog(null,"School Code Already Exists");
+			}
+			else if(e.getErrorCode() == 1452){
+				JOptionPane.showMessageDialog(null,"Invalid Coach ID: Does not exist.");
+			}
+			else{
+				e.printStackTrace();
+			}
             return false;
         }
 	}

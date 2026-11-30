@@ -52,4 +52,23 @@ public class DatePickerPanel extends JPanel {
     public String getDateString() {
         return yearBox.getSelectedItem() + "-" + monthBox.getSelectedItem() + "-" + dayBox.getSelectedItem();
     }
+
+    public void setDateString(String date)
+    {
+        String[] parts = date.split("-");
+        yearBox.setSelectedItem(parts[0]);
+        monthBox.setSelectedItem(parts[1]);
+        dayBox.setSelectedItem(parts[2]);
+
+    }
+
+    @Override 
+    public void setEnabled (boolean enabled)
+    {
+        super.setEnabled(enabled);
+        yearBox.setEnabled(enabled);
+        monthBox.setEnabled(enabled);
+        dayBox.setEnabled(enabled);
+
+    }
 }
