@@ -13,10 +13,11 @@ public class DatePickerPanel extends JPanel {
         setPreferredSize(new Dimension(240, 34));
         setBackground(Theme.WHITE);
 
-        String[] years = new String[36];
+        String[] years = new String[37];
         for (int i = 0; i < years.length; i++) {
             years[i] = String.valueOf(2000 + i);
         }
+        years[36] = "9999";
 
         String[] months = new String[12];
         for (int i = 0; i < 12; i++) {
@@ -38,7 +39,6 @@ public class DatePickerPanel extends JPanel {
             add(box);
         }
 
-        // Pre-select existing YYYY-MM-DD value if editing a record
         if (initialDate != null && initialDate.matches("\\d{4}-\\d{2}-\\d{2}")) {
             String[] parts = initialDate.split("-");
             yearBox.setSelectedItem(parts[0]);
