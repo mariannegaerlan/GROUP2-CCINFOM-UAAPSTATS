@@ -410,12 +410,32 @@ public class Theme {
             previousButton.setEnabled(page > 0);
             nextButton.setEnabled(end < visibleRows.size());
         }
+// new methods to connect with the controller methods for each panel
+        protected boolean insertRecord(String[] values)
+        {
+            return true;
+        }
+        protected boolean updateRecord(String[] oldvalues, String[] newvalues)
+        {
+            return true;
+        }
+        protected boolean deleteRecord(String[] values)
+        {
+            return true;
+        }
+
 
         private void addRow() {
-            String[] values = RecordDialog.show(this, "Add New " + getSingularName(), columns, null);
+
+            String[] values = RecordDialog.show(
+                this, "Add New " + getSingularName(), columns, null
+            );
+
             if (values != null) {
-                rows.add(values);
-                applyFilters();
+                if (insertRecord(values)) {
+                    rows.add(values);
+                    applyFilters();
+                }
             }
         }
 
@@ -426,11 +446,14 @@ public class Theme {
             String[] updated = RecordDialog.show(this, "Edit " + getSingularName(), columns, current);
 
             if (updated != null) {
+                if (updateRecord(current,updated))
+                {
                 int mainIndex = rows.indexOf(current);
                 if (mainIndex >= 0) {
                     rows.set(mainIndex, updated);
                 }
                 applyFilters();
+                }
             }
         }
 
@@ -446,8 +469,11 @@ public class Theme {
             );
 
             if (choice == JOptionPane.YES_OPTION) {
+                if (deleteRecord(target))
+                {
                 rows.remove(target);
                 applyFilters();
+                }
             }
         }
 

@@ -2,23 +2,74 @@ package view;
 
 import javax.swing.*;
 import java.util.Collections;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Arrays; 
+import controller.controller;
+import model.team;
 
 // draft or placeholder lang 
 public class TeamPanel extends Theme.BaseTablePanel {
+    private controller controller = new controller();
+
+    private static String[][] loadTeamRows()
+    {
+        controller controller = new controller();
+        List<team> teams = controller.viewTeams();
+        String[][] record = new String[teams.size()][5];
+
+        for (int i = 0; i< teams.size(); i++)
+        {
+            team t = teams.get(i);
+            record[i][0] = t.getSchoolCode();
+            record[i][1] = t.getTeamName();
+            record[i][2] = String.valueOf(t.getYear());
+            record[i][3] = String.valueOf(t.getCoachID());
+            record[i][4] = String.valueOf(t.getTeamChampionships());
+
+        }
+        return record;
+
+    }
+
+    @Override 
+    protected boolean insertRecord(String[] values)
+    {
+        try
+        {
+            return controller.team_insert(values[0], values[1], Integer.parseInt(values[2]),Integer.parseInt(values[3]),Integer.parseInt(values[4]));
+            
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Please enter the proper values.");
+            return false;
+        }
+    }
+
+    @Override 
+    protected boolean updateRecord(String[] oldvalues, String[] newvalues)
+    {
+        try
+        {
+            return controller.team_update(oldvalues[0], newvalues[1], Integer.parseInt(newvalues[2]), Integer.parseInt(newvalues[3]), Integer.parseInt(newvalues[4]));
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Please enter the proper values.");
+            return false;
+        }
+    }
+    @Override 
+    protected boolean deleteRecord(String[] values)
+    {
+        return controller.team_delete(values[0]);
+    }
+
     public TeamPanel() {
         super("Teams",
                 new String[] {"School Code", "Team Name", "Year", "Coach ID", "Team Championships"},
-                new String[][] {
-                        {"ADU", "Soaring Falcons", "1954", "1011", "1"},
-                        {"ADMU", "Blue Eagles", "1974", "1012", "12"},
-                        {"DLSU", "Green Archers", "1986", "1013", "11"},
-                        {"FEU", "Tamaraws", "1938", "1014", "20"},
-                        {"NU", "Bulldogs", "1938", "1015", "2"},
-                        {"UE", "Red Warriors", "1954", "1016", "18"},
-                        {"UPD", "Fighting Maroons", "1938", "1017", "4"},
-                        {"UST", "Growling Tigers", "1938", "1018", "18"}
-                });
+                loadTeamRows());
     }
       protected void addCustomMenuItems(JPopupMenu menu){
         menu.addSeparator();

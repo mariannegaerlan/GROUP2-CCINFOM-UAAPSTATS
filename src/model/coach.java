@@ -137,7 +137,7 @@ public class coach {
 
     private static final String DB_URL = System.getenv().getOrDefault("DB_URL","jdbc:mysql://localhost:3306/uaapstats");
     private static final String USER = System.getenv().getOrDefault("DB_USER","root");
-    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD",""); // insert ur local password here lol
+    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD","tomemyxmen1997"); // insert ur local password here lol
 
     private static Connection conn = null;
 

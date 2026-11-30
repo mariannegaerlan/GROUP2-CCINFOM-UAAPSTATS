@@ -2,26 +2,82 @@ package view;
 
 import java.util.ArrayList; 
 import javax.swing.*;
-import java.util.Collections; 
+
+import controller.controller;
+import model.coach;
+import model.team;
+import model.coach.coach_status;
+import java.time.LocalDate;
+
+import java.util.Collections;
+import java.util.List; 
 
 // draft or placeholder lang 
 public class CoachPanel extends Theme.BaseTablePanel {
+        private controller controller = new controller();
+    private static String[][] loadCoachRows()
+    {
+        controller controller = new controller();
+        List<coach> coaches = controller.viewCoaches();
+        String[][] record = new String[coaches.size()][9];
+
+        for (int i = 0; i< coaches.size(); i++)
+        {
+            coach c = coaches.get(i);
+            record[i][0] = String.valueOf(c.getCoachID());
+            record[i][1] = c.getSchoolCode();
+            record[i][2] = c.getLastName();
+            record[i][3] = c.getFirstName();
+            record[i][4] = String.valueOf(c.getContractStart());
+            record[i][5] = String.valueOf(c.getContractEnd());
+            record[i][6] = String.valueOf(c.getMonthlySalary());
+            record[i][7] = String.valueOf(c.getCareerChampionships());
+            record[i][8] = String.valueOf(c.getCoachStatus());
+
+        }
+        return record;
+
+    }
+
+    @Override 
+    protected boolean insertRecord(String[] values)
+    {
+        try
+        {
+            return controller.coach_insert(Integer.parseInt(values[0]), values[1], values[2], values[3], LocalDate.parse(values[4]), LocalDate.parse(values[5]), Double.parseDouble(values[6]), Integer.parseInt(values[7]), coach.coach_status.valueOf(values[8]));
+            
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Please enter the proper values.");
+            return false;
+        }
+    }
+
+    @Override 
+    protected boolean updateRecord(String[] oldvalues, String[] newvalues)
+    {
+        try
+        {
+            return controller.coach_update(Integer.parseInt(oldvalues[0]), newvalues[1], newvalues[2], newvalues[3], LocalDate.parse(newvalues[4]), LocalDate.parse(newvalues[5]), Double.parseDouble(newvalues[6]), Integer.parseInt(newvalues[7]), coach.coach_status.valueOf(newvalues[8]));
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Please enter the proper values.");
+            return false;
+        }
+    }
+    @Override 
+    protected boolean deleteRecord(String[] values)
+    {
+        return controller.coach_delete(Integer.parseInt(values[0]));
+    }
+
     public CoachPanel() {
         super("Coaches",
-                new String[] {"Coach ID", "School Code", "Coach Name", "Contract Start", "Contract End",
+                new String[] {"Coach ID", "School Code", "Last Name", "First Name", "Contract Start", "Contract End",
                         "Monthly Salary", "Career Championships", "Status"},
-                new String[][] {
-                        {"1", "ADU", "Nash Racela", "2021-12-01", "Ongoing", "₱50,000", "0", "Active"},
-                        {"2", "ADMU", "Louie Alas", "2026-07-10", "Ongoing", "₱70,000", "0", "Active"},
-                        {"3", "DLSU", "Topex Robinson", "2023-01-19", "Ongoing", "₱100,000", "2", "Active"},
-                        {"4", "FEU", "Sean Chambers", "2024-03-18", "Ongoing", "₱60,000", "0", "Active"},
-                        {"5", "NU", "Jeff Napa", "2020-10-09", "Ongoing", "₱80,000", "0", "Active"},
-                        {"6", "UE", "Paulo Hubalde", "2026-09-29", "Ongoing", "₱40,000", "0", "Active"},
-                        {"7", "UPD", "Goldwin Monteverde", "2021-08-13", "Ongoing", "₱70,000", "2", "Active"},
-                        {"8", "UST", "Pido Jarencio", "2006-02-03", "Ongoing", "₱90,000", "1", "Active"},
-                        {"9", "ADMU", "Thomas Baldwin", "2020-03-10", "Ongoing", "₱90,000", "2", "Suspended"},
-
-                });
+                loadCoachRows());
     }
      // if status is suspended 
         protected void addCustomMenuItems(JPopupMenu menu){

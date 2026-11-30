@@ -141,7 +141,7 @@ public class match{
 
 	private static final String DB_URL = System.getenv().getOrDefault("DB_URL","jdbc:mysql://localhost:3306/uaapstats");
     private static final String USER = System.getenv().getOrDefault("DB_USER","root");
-    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD",""); 
+    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD","tomemyxmen1997"); 
 
     private static Connection conn = null;
 
@@ -157,6 +157,47 @@ public class match{
     		return false;
     	}
     }
+
+	public static Venue parseVenue(String venue)
+	{
+		if (venue.trim().equals("Smart Araneta Coliseum"))
+			return Venue.Araneta_Coliseum;
+		else if (venue.trim().equals("Mall of Asia Arena"))
+			return Venue.Mall_of_Asia_Arena;
+		else
+			throw new IllegalArgumentException("Invalid Venue");
+	}
+	public static Round parseRound(String round)
+	{
+		if (round.trim().equals("Round 1"))
+			return Round.Round_1;
+		else if (round.trim().equals("Round 2"))
+			return Round.Round_2;
+		else if (round.trim().equals("Semi-Finals"))
+			return Round.Semi_Finals;
+		else if (round.trim().equals("Battle for Third"))
+			return Round.Battle_for_Third;
+		else if (round.trim().equals("Championship"))
+			return Round.Championship;
+		else
+			throw new IllegalArgumentException("Invalid Round");
+	}
+	public static String convertRound(Round round) {
+		switch (round) {
+			case Round_1:
+				return "Round1";
+			case Round_2:
+				return "Round 2";
+			case Semi_Finals:
+				return "Semi-Finals";
+			case Battle_for_Third:
+				return "Battle for third";
+			case Championship:
+				return "Championship";
+			default:
+				throw new IllegalArgumentException("Invalid Round: " + round);
+		}
+	}
 
     public static List<match> getAllMatches(){
     	List<match> matches = new ArrayList<>();
@@ -177,10 +218,10 @@ public class match{
     	try(Statement stmt = conn.createStatement();
     	ResultSet rs = stmt.executeQuery(query.toString())){
     		while(rs.next()){
-    			String roundStr = rs.getString("round");
+    			String roundStr = rs.getString("match_round");
 				String venueStr = rs.getString("venue");
-				Venue venue = Venue.valueOf(venueStr);
-    			Round round = Round.valueOf(roundStr);
+				Venue venue = parseVenue(venueStr);
+    			Round round = parseRound(roundStr);
     			LocalDate match_date = rs.getObject("match_date",LocalDate.class);
 
     			match m = new match(
@@ -231,7 +272,7 @@ public class match{
 	}
 
 	public boolean match_record_insert(int match_ID, LocalDate match_date, String home_teamcode, String away_teamcode, int away_score, int home_score, int top_scorer, Venue venue, Round round, int season){
-		String query = "INSERT INTO match_record_management( match_ID, match_date, home_teamcode, away_teamcode, away_score, home_score, top_scorer, venue, round, season) VALUES (?,?,?,?,?,?,?,?,?,?)";
+		String query = "INSERT INTO match_record_management( match_ID, match_date, home_teamcode, away_teamcode, away_score, home_score, top_scorer, venue, match_round, season) VALUES (?,?,?,?,?,?,?,?,?,?)";
 
 		try{
 			PreparedStatement pstmt = conn.prepareStatement(query);
@@ -243,7 +284,7 @@ public class match{
 			pstmt.setInt(6, home_score);
 			pstmt.setInt(7, top_scorer);
 			pstmt.setString(8, venue.name());
-			pstmt.setString(9, round.name());
+			pstmt.setString(9, convertRound(round));
 			pstmt.setInt(10, season);
 
 			return pstmt.executeUpdate() > 0;
@@ -314,10 +355,10 @@ public class match{
     	try(Statement stmt = conn.createStatement();
     	ResultSet rs = stmt.executeQuery(query.toString())){
     		while(rs.next()){
-    			String roundStr = rs.getString("round");
+    			String roundStr = rs.getString("match_round");
 				String venueStr = rs.getString("venue");
-				Venue venue = Venue.valueOf(venueStr);
-    			Round round = Round.valueOf(roundStr);
+				Venue venue = parseVenue(venueStr);
+    			Round round = parseRound(roundStr);
     			LocalDate match_date = rs.getObject("match_date",LocalDate.class);
 
     			match m = new match(
@@ -363,10 +404,10 @@ public class match{
     	try(Statement stmt = conn.createStatement();
     	ResultSet rs = stmt.executeQuery(query.toString())){
     		while(rs.next()){
-    			String roundStr = rs.getString("round");
+    			String roundStr = rs.getString("match_round");
 				String venueStr = rs.getString("venue");
-				Venue venue = Venue.valueOf(venueStr);
-    			Round round = Round.valueOf(roundStr);
+				Venue venue = parseVenue(venueStr);
+    			Round round = parseRound(roundStr);
     			LocalDate match_date = rs.getObject("match_date",LocalDate.class);
 
     			match m = new match(

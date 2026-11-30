@@ -100,7 +100,7 @@ public class team {
 
 	private static final String DB_URL = System.getenv().getOrDefault("DB_URL","jdbc:mysql://localhost:3306/uaapstats");
 	private static final String USER = System.getenv().getOrDefault("DB_USER","root");
-    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD","");
+    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD","tomemyxmen1997");
 
     private static Connection conn = null;
 
@@ -120,6 +120,8 @@ public class team {
     }
 
     // testing for connection
+
+
     public static List<team> getAllTeams(){
     	List<team> teams = new ArrayList<>();
 
@@ -156,41 +158,27 @@ public class team {
     }
 
 
-    // CRUD operations
-
-	public void team_record_view(){
-		//Select query
-		String query = "SELECT * " +
-		"FROM team_record_management";
-
-		try{
-			PreparedStatement pstmt = conn.prepareStatement(query);
-
-			ResultSet rs = pstmt.executeQuery();
-
-			while(rs.next()){
-				System.out.println(rs.getString("schoolCode"));
-				System.out.println(rs.getString("team_name"));
-				System.out.println(rs.getInt("year"));
-				System.out.println(rs.getInt("coach_ID"));
-				System.out.println(rs.getInt("team_championships"));
-			}
-
-			rs.close();
-			pstmt.close();
-		} catch(SQLException e){
-			e.printStackTrace();
-		}
-	}
 
 	public boolean team_record_insert(String schoolCode, String team_name, int year, int coach_ID, int team_championships)
 	{
 
+    	try{
+    		if(conn == null || conn.isClosed()){
+    			if(!connectDB()){
+    				return false;
+    			}
+    		}
+    	}
+    	catch (SQLException e){
+    		System.out.println(e.getMessage());
+    		return false;
+    	}
+
 		String query = "INSERT INTO team_record_management(schoolCode, team_name, year, coach_ID, team_championships) VALUES (?,?,?,?,?)";
 
-		try
+		try (PreparedStatement pstmt = conn.prepareStatement(query))
 		{
-			PreparedStatement pstmt = conn.prepareStatement(query);
+			
 			pstmt.setString(1, schoolCode);
 			pstmt.setString(2, team_name);
 			pstmt.setInt(3, year);
@@ -210,12 +198,21 @@ public class team {
 	}
 	public static boolean team_record_delete(String schoolCode)
 	{
-
+    	try{
+    		if(conn == null || conn.isClosed()){
+    			if(!connectDB()){
+    				return true;
+    			}
+    		}
+    	}
+    	catch (SQLException e){
+    		System.out.println(e.getMessage());
+    		return false;
+    	}
 		String query = "DELETE FROM team_record_management WHERE schoolCode = ?";
 
-		try
+		try (PreparedStatement pstmt = conn.prepareStatement(query))
 		{
-			PreparedStatement pstmt = conn.prepareStatement(query);
 			pstmt.setString(1, schoolCode);
             System.out.println("Team deleted successfully: " + schoolCode);
             return pstmt.executeUpdate() > 0;
@@ -227,18 +224,28 @@ public class team {
             return false;
         }
 	}
-	public boolean team_record_update(String team_name, int year, int coach_ID, int team_championships)
+	public boolean team_record_update(String schoolCode,String team_name, int year, int coach_ID, int team_championships)
 	{
+    	try{
+    		if(conn == null || conn.isClosed()){
+    			if(!connectDB()){
+    				return true;
+    			}
+    		}
+    	}
+    	catch (SQLException e){
+    		System.out.println(e.getMessage());
+    		return false;
+    	}
 		String query = "UPDATE team_record_management SET team_name = ?, year = ?, coach_ID = ? ,team_championships = ? WHERE schoolCode = ?";
 
-		try
+		try (PreparedStatement pstmt = conn.prepareStatement(query))
 		{
-			PreparedStatement pstmt = conn.prepareStatement(query);
 			pstmt.setString(1, team_name);
 			pstmt.setInt(2, year);
 			pstmt.setInt(3, coach_ID);
 			pstmt.setInt(4, team_championships);
-            pstmt.setString(5, this.schoolCode);
+            pstmt.setString(5, schoolCode);
             System.err.println("Data updated:");
             System.out.println( "team_name: " + team_name + "| year: " + year + "| coach_ID: " + coach_ID + "| team_championships: " + team_championships);
 

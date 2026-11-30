@@ -64,6 +64,8 @@ public class RecordDialog extends JDialog {
                             initialText = "Round 1";
                         } else if (initialText.equalsIgnoreCase("Semi-Finals")) {
                             initialText = "Semifinals";
+                        } else if (initialText.equalsIgnoreCase("Battle for third")) {
+                            initialText = "Battle for third";
                         } else if (initialText.equalsIgnoreCase("Championship")) {
                             initialText = "Finals";
                         }

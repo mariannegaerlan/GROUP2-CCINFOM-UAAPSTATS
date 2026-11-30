@@ -6,14 +6,8 @@ import model.coach;
 import model.coach.coach_status;
 import model.match;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-import java.sql.SQLException;
+
 import java.sql.Time;
-import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
 
@@ -41,7 +35,7 @@ public class controller
 	public boolean team_update(String schoolCode, String team_name, int year, int coach_ID, int championships)
 	{
 		team newTeam = new team(schoolCode, team_name, year, coach_ID, championships);
-		return newTeam.team_record_update(team_name, year, coach_ID, championships);
+		return newTeam.team_record_update(schoolCode, team_name, year, coach_ID, championships);
 	}
 
     // method for viewing with filter: top 3 schools with most championships
@@ -144,15 +138,15 @@ public class controller
 		return coach.getAllCoaches();
 	}
 
-	public boolean coach_insert(int coach_ID, String schoolCode, String last_name, String first_name, LocalDate contract_start, LocalDate contract_end, double monthly_salary, int career_championships, coach_status coachStatus)
+	public boolean coach_insert(int coach_ID, String schoolCode, String last_name, String first_name, LocalDate contract_start, LocalDate contract_end, double monthly_salary, int career_championships, coach.coach_status coachStatus)
 	{
 		coach newCoach = new coach( coach_ID,  schoolCode,  last_name,  first_name,  contract_start,  contract_end,  monthly_salary,  career_championships, coachStatus);
 		return newCoach.coach_record_insert(coach_ID,  schoolCode,  last_name,  first_name,  contract_start,  contract_end,  monthly_salary,  career_championships, coachStatus);
 	}
 
-	public boolean coach_delete(int playerID)
+	public boolean coach_delete(int coachID)
 	{
-		return coach.coach_record_delete(playerID);
+		return coach.coach_record_delete(coachID);
 	}
 	public boolean coach_update(int coach_ID, String schoolCode, String last_name, String first_name, LocalDate contract_start, LocalDate contract_end, double monthly_salary, int career_championships, coach_status coachStatus)
 	{

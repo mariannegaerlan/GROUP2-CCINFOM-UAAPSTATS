@@ -1,23 +1,85 @@
 package view;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import javax.swing.*;
+
+import controller.controller;
+import model.coach;
+import model.match;
+import model.match.Venue;
+import model.match.Round;
+
 import java.util.Collections;
-import javax.swing.JPopupMenu;
+import java.util.List;
 
 // draft or placeholder lang
 public class MatchPanel extends Theme.BaseTablePanel {
+    private controller controller = new controller();
+    private static String[][] loadMatchRows()
+    {
+        controller controller = new controller();
+        List<match> matches = controller.getAllMatches();
+        String[][] record = new String[matches.size()][10];
+
+        for (int i = 0; i< matches.size(); i++)
+        {
+            match c = matches.get(i);
+            record[i][0] = String.valueOf(c.getMatchID());
+            record[i][1] = String.valueOf(c.getMatchDate());
+            record[i][2] = c.getHomeTeamCode();
+            record[i][3] = c.getAwayTeamCode();
+            record[i][4] = String.valueOf(c.getHomeScore());
+            record[i][5] = String.valueOf(c.getAwayScore());
+            record[i][6] = String.valueOf(c.getTopScorer());
+            record[i][7] = String.valueOf(c.getVenue());
+            record[i][8] = String.valueOf(c.getRound());
+            record[i][9] = String.valueOf(c.getSeason());
+
+        }
+        return record;
+
+    }
+
+    @Override 
+    protected boolean insertRecord(String[] values)
+    {
+        try
+        {
+            return controller.match_insert(Integer.parseInt(values[0]), LocalDate.parse(values[1]), values[2], values[3], Integer.parseInt(values[4]),Integer.parseInt(values[5]), Integer.parseInt(values[6]), match.parseVenue(values[7]), match.parseRound(values[8]), Integer.parseInt(values[9]));
+            
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Please enter the proper values.");
+            return false;
+        }
+    }
+
+    @Override 
+    protected boolean updateRecord(String[] oldvalues, String[] newvalues)
+    {
+        try
+        {
+            return controller.match_update(Integer.parseInt(oldvalues[0]), LocalDate.parse(newvalues[1]), newvalues[2], newvalues[3], Integer.parseInt(newvalues[4]),Integer.parseInt(newvalues[5]), Integer.parseInt(newvalues[6]), match.parseVenue(newvalues[7]),match.parseRound(newvalues[8]), Integer.parseInt(newvalues[9]));
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Please enter the proper values.");
+            return false;
+        }
+    }
+    @Override 
+    protected boolean deleteRecord(String[] values)
+    {
+        return controller.match_delete(Integer.parseInt(values[0]));
+    }
+
     public MatchPanel() {
         super("Matches",
                 new String[] {"Match ID", "Match Date", "Home Team", "Away Team", "Home Score",
                         "Away Score", "Top Scorer ID", "Venue", "Round", "Season"},
-                new String[][] {
-                        {"1", "2026-10-31", "ADMU", "DLSU", "73", "76", "13", "Smart Araneta Coliseum", "Round 2", "89"},
-                        {"2", "2026-10-31", "NU", "UST", "75", "71", "30", "Smart Araneta Coliseum", "Round 2", "89"},
-                        {"3", "2026-10-28", "ADU", "FEU", "66", "73", "25", "Smart Araneta Coliseum", "Round 2", "89"},
-                        {"4", "2026-10-28", "NU", "ADMU", "65", "69", "1", "Smart Araneta Coliseum", "Round 2", "89"},
-                        {"5", "2026-10-25", "UST", "DLSU", "80", "92", "1", "Smart Araneta Coliseum", "Round 2", "89"}
-                });
+                loadMatchRows());
     }
 
     protected void addCustomMenuItems(JPopupMenu menu){
